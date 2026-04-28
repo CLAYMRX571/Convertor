@@ -1,0 +1,100 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 350px;
+    color: white;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+input[type="file"] {
+    margin: 15px 0;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    width: 100%;
+}
+
+button {
+    background: #00c9ff;
+    background: linear-gradient(to right, #00c9ff, #92fe9d);
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.example {
+    margin-bottom: 15px;
+    text-align: left;
+    color: white;
+}
+
+.example-box {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 10px 14px;              
+    border-radius: 10px;
+    width: 300px;                   
+    font-family: 'Courier New', monospace;
+    white-space: pre-line;
+    line-height: 1.4;                
+    font-size: 12.5px;              
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.example-box::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 3px;                      
+}
+
+.example-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;                 
+    color: #00eaff;
+}
+
+.example-box:hover {
+    transform: translateY(-2px);    
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}

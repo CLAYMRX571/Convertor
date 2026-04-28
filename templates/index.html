@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Testlar uchun faqat site</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="title"> 📁 Word → Excel Converter </div>
+
+    <div class="example">
+        <div class="example-box">
+            <div class="example-title">📁 Word filedagi test namuna format:</div>
+            1. Pythonda funksiya nima?
+            A) Kod bloki
+            B) O'zgaruvchi
+            C) Loop
+            D) Class
+            Javob: A
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="file" accept=".docx" required>
+        <button type="submit">🚀 Convert</button>
+    </form>
+
+</div>
+
+</body>
+</html>
