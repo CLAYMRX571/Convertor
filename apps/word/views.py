@@ -1,79 +1,52 @@
-import re
-from docx import Document
-from openpyxl import Workbook
-from io import BytesIO
-from django.http import HttpResponse
-from django.shortcuts import render
 import os
+import re
+from io import BytesIO
+from django.shortcuts import render
+from django.http import HttpResponse
+from .utils import extract_text_from_docx, parse_questions, create_excel
 
-def upload_word(request):
-    if request.method == "POST" and request.FILES.get("file"):
-        file = request.FILES["file"]
-        original_name = os.path.splitext(file.name)[0]
+def clean_filename(filename):
+    # Fayl nomidan kengaytmani olib tashlash
+    name = os.path.splitext(filename)[0]
 
-        doc = Document(file)
+    # Bo‘sh joylarni _ ga almashtirish
+    name = name.replace(" ", "_")
 
-        # 📌 Word text yig‘ish
-        text = "\n".join(
-            p.text.strip()
-            for p in doc.paragraphs
-            if p.text and p.text.strip()
-        )
+    # Faqat harf, raqam va _ qoldiramiz
+    name = re.sub(r'[^A-Za-z0-9_\-]', '', name)
 
-        pattern = r'(\d+)\.\s*(.*?)\s*A\)\s*(.*?)\s*B\)\s*(.*?)\s*C\)\s*(.*?)\s*D\)\s*(.*?)\s*Javob:\s*(\w)'
+    # Juda uzun bo‘lsa kesamiz (ixtiyoriy)
+    return name[:100] if name else "file"
 
-        matches = re.findall(pattern, text, re.DOTALL)
+def upload_docx(request):
+    if request.method == "POST":
+        file = request.FILES.get("file")
 
-        wb = Workbook()
-        ws = wb.active
+        if not file:
+            return HttpResponse("Fayl tanlanmadi!")
 
-        ws.append([
-            "Savol",
-            "To‘g‘ri javob",
-            "Noto‘g‘ri 1",
-            "Noto‘g‘ri 2",
-            "Noto‘g‘ri 3"
-        ])
+        if not file.name.lower().endswith(".docx"):
+            return HttpResponse("Faqat .docx yuklang!")
 
-        if not matches:
-            ws.append(["FORMAT XATO: Word mos emas", "", "", "", ""])
-        else:
-            for m in matches:
-                num, question, A, B, C, D, correct = m
+        # Tozalangan nom
+        clean_name = clean_filename(file.name)
+        new_filename = f"{clean_name}.xlsx"
 
-                options = {
-                    "A": A.strip(),
-                    "B": B.strip(),
-                    "C": C.strip(),
-                    "D": D.strip()
-                }
+        try:
+            text = extract_text_from_docx(file)
+            parsed = parse_questions(text)
+            wb = create_excel(parsed)
 
-                correct = correct.strip().upper()
+            output = BytesIO()
+            wb.save(output)
+            output.seek(0)
 
-                correct_answer_text = options.get(correct, "")
+            response = HttpResponse(output, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            response['Content-Disposition'] = f'attachment; filename="{new_filename}"'
 
-                # ❌ noto‘g‘ri javoblar
-                wrong_answers = [v for k, v in options.items() if k != correct]
+            return response
 
-                ws.append([
-                    question.strip(),             
-                    correct_answer_text,         
-                    wrong_answers[0] if len(wrong_answers) > 0 else "",
-                    wrong_answers[1] if len(wrong_answers) > 1 else "",
-                    wrong_answers[2] if len(wrong_answers) > 2 else ""
-                ])
-
-        output = BytesIO()
-        wb.save(output)
-        output.seek(0)
-
-        response = HttpResponse(
-            output.read(),
-            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        )
-
-        response["Content-Disposition"] = f'attachment; filename="{original_name}.xlsx"'
-
-        return response
+        except Exception as e:
+            return HttpResponse(f"Xatolik yuz berdi: {str(e)}")
 
     return render(request, "index.html")
